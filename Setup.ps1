@@ -11,11 +11,9 @@ $backupDir=Join-Path $env:LOCALAPPDATA 'SonarFix\Backups'
 function EngineOption([int]$want){
  if(!('EngineStartup' -as [type])){Add-Type -TypeDefinition (Get-Content -LiteralPath "$PSScriptRoot\EngineStartup.cs" -Raw)}
  $now=[EngineStartup]::Apply($ggDb,-1,$null)
- if($now){Write-Host 'Engine 自启已开启'}else{Write-Host 'Engine 自启已关闭（精简）'}
+ if($now){Write-Host 'Engine 自启已开启'}else{Write-Host 'Engine 自启已关闭，GG 可能卡在加载页。选 5 恢复。'}
  if($want -eq -1 -or $now -eq $want){return}
- if($want -eq 0){
-  Write-Host '适合不用赛睿外设的用户。关闭 Engine 自启，随它启动的 Prism 灯光也可能停用。保留 Sonar。'
- }else{Write-Host '将重新开启 Engine 自启，恢复外设管理。'}
+ Write-Host '恢复 Engine 自启，让 GG 能加载麦克风调节界面。'
  Write-Host '修改本机 GG 共享配置，所有用户均受影响。原值会单独备份。'
  if((Read-Host '输入 YES 确认，其他输入取消') -cne 'YES'){return}
  [void][EngineStartup]::Apply($ggDb,$want,$backupDir)
@@ -80,11 +78,11 @@ function UndoFix {
 }
 if($Status){ShowStatus;exit}
 while($true){
- Write-Host 'SonarFix  |  赛睿 GG 播放修复  1.1' -ForegroundColor Cyan
+ Write-Host 'SonarFix  |  赛睿 GG 播放修复  1.1.1' -ForegroundColor Cyan
  Write-Host '[1] 查看状态   [2] 安装登录修复   [3] 撤销播放修复'
- Write-Host '[4] 精简后台（关闭 Engine 自启）   [5] 恢复 Engine 自启   [0] 退出'
+ Write-Host '[4] 检查 Engine 自启   [5] 修复 GG 加载（恢复 Engine 自启）   [0] 退出'
  $op=Read-Host '请选择'
  if($op -eq '0'){break}
- try{switch($op){1{ShowStatus} 2{InstallFix} 3{UndoFix} 4{EngineOption 0} 5{EngineOption 1}}}catch{Write-Host $_.Exception.Message -ForegroundColor Yellow}
+ try{switch($op){1{ShowStatus} 2{InstallFix} 3{UndoFix} 4{EngineOption -1} 5{EngineOption 1}}}catch{Write-Host $_.Exception.Message -ForegroundColor Yellow}
 }
 

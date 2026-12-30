@@ -6,9 +6,9 @@
 
 **[下载离线包 SonarFix.zip](https://github.com/mengmiantang/SonarFix/releases/latest/download/SonarFix.zip)**　·　[使用说明](使用说明.txt)
 
-## 可选功能 · 精简后台
+## 旧版精简后 GG 无法加载怎么办
 
-适合只用 Sonar 麦克风、不用赛睿外设的用户。选 4 关闭 Engine 自启，通常也能减少 Prism 灯光进程。选 5 恢复。输入 YES 确认后，完全退出并重新打开 GG 生效。
+即使没有赛睿外设，关闭 Engine 自启也可能导致 GG 一直转圈。新版已移除关闭选项。运行新版 Start.cmd，选 4 检查；若显示已关闭，选 5 并输入 YES，完全退出 GG 后重新打开，再进入 Sonar → 麦克风。无需重装播放修复。
 
 此功能独立于播放修复，默认不改动。修改本机所有用户共用的 GG 内部配置，原值保存在 %LOCALAPPDATA%\SonarFix\Backups。GG 更新可能重置设置。使用赛睿外设时请保持 Engine 开启。
 

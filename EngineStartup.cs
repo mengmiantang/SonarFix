@@ -32,7 +32,7 @@ public static class EngineStartup {
     }
     // -1 = read only. No database creation or schema changes.
     public static int Apply(string path,int wanted,string backup) {
-        if(wanted < -1 || wanted > 1) throw new ArgumentException();
+        if(wanted != -1 && wanted != 1) throw new ArgumentException();
         IntPtr db=IntPtr.Zero;
         try {
             int rc=sqlite3_open_v2(Encoding.UTF8.GetBytes(path+"\0"),out db,wanted<0?1:2,IntPtr.Zero);
