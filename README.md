@@ -6,7 +6,15 @@
 
 **[下载离线包 SonarFix.zip](https://github.com/mengmiantang/SonarFix/releases/latest/download/SonarFix.zip)**　·　[使用说明](使用说明.txt)
 
-## 安装
+## 可选功能 · 精简后台
+
+适合只用 Sonar 麦克风、不用赛睿外设的用户。选 4 关闭 Engine 自启，通常也能减少 Prism 灯光进程。选 5 恢复。输入 YES 确认后，完全退出并重新打开 GG 生效。
+
+此功能独立于播放修复，默认不改动。修改本机所有用户共用的 GG 内部配置，原值保存在 %LOCALAPPDATA%\SonarFix\Backups。GG 更新可能重置设置。使用赛睿外设时请保持 Engine 开启。
+
+已有播放修复的用户直接运行新版 Start.cmd 即可，无需重新安装。选 3 仅撤销播放修复。
+
+## 安装播放修复
 
 1. 在 Windows 10/11 x64 上启动 SteelSeries GG 并开启 Sonar，连接常用扬声器或耳机。
 2. 完整解压 ZIP，双击 **Start.cmd**。选择 **1** 检查播放设备和任务状态。

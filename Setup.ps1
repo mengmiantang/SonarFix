@@ -6,6 +6,21 @@ $exe=Join-Path $homeDir 'SonarPlaybackFix.exe'
 $root='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render'
 $source=Get-Content -LiteralPath "$PSScriptRoot\SonarPlaybackFix.cs" -Raw
 Add-Type -TypeDefinition $source
+$ggDb=Join-Path $env:ProgramData 'SteelSeries\GG\db\ggez.db'
+$backupDir=Join-Path $env:LOCALAPPDATA 'SonarFix\Backups'
+function EngineOption([int]$want){
+ if(!('EngineStartup' -as [type])){Add-Type -TypeDefinition (Get-Content -LiteralPath "$PSScriptRoot\EngineStartup.cs" -Raw)}
+ $now=[EngineStartup]::Apply($ggDb,-1,$null)
+ if($now){Write-Host 'Engine 自启已开启'}else{Write-Host 'Engine 自启已关闭（精简）'}
+ if($want -eq -1 -or $now -eq $want){return}
+ if($want -eq 0){
+  Write-Host '适合不用赛睿外设的用户。关闭 Engine 自启，随它启动的 Prism 灯光也可能停用。保留 Sonar。'
+ }else{Write-Host '将重新开启 Engine 自启，恢复外设管理。'}
+ Write-Host '修改本机 GG 共享配置，所有用户均受影响。原值会单独备份。'
+ if((Read-Host '输入 YES 确认，其他输入取消') -cne 'YES'){return}
+ [void][EngineStartup]::Apply($ggDb,$want,$backupDir)
+ Write-Host "已保存，请在通话结束后完全退出并重开 GG。原值备份目录 $backupDir"
+}
 function Devices {
  foreach($key in Get-ChildItem $root){
   $p=Get-Item "$($key.PSPath)\Properties"
@@ -16,6 +31,7 @@ function Devices {
 }
 function CurrentTask {Get-ScheduledTask -TaskPath '\' -TaskName $task -ErrorAction SilentlyContinue}
 function ShowStatus {
+ try{EngineOption -1}catch{Write-Host $_.Exception.Message -ForegroundColor Yellow}
  $job=CurrentTask
  if($job){Write-Host "登录任务 $($job.State)  $($job.Actions.Execute)"}else{Write-Host '未安装登录任务'}
  $all=@(Devices)
@@ -46,7 +62,7 @@ function InstallFix {
  & $compiler /nologo /target:winexe "/out:$exe" "$PSScriptRoot\SonarPlaybackFix.cs"
  if($LASTEXITCODE){throw '生成程序失败'}
  $selected.Id | Set-Content -LiteralPath "$homeDir\outputs.txt" -Encoding ascii
- Copy-Item -LiteralPath "$PSScriptRoot\Start.cmd","$PSScriptRoot\Setup.ps1","$PSScriptRoot\SonarPlaybackFix.cs" -Destination $homeDir
+ Copy-Item -LiteralPath "$PSScriptRoot\Start.cmd","$PSScriptRoot\Setup.ps1","$PSScriptRoot\SonarPlaybackFix.cs","$PSScriptRoot\EngineStartup.cs" -Destination $homeDir
  $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
  $settings=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 4)
  Register-ScheduledTask -TaskName $task -Action (New-ScheduledTaskAction -Execute $exe -WorkingDirectory $homeDir) -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $user) -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited) -Settings $settings -Description 'SonarFix 1.0' | Out-Null
@@ -64,10 +80,11 @@ function UndoFix {
 }
 if($Status){ShowStatus;exit}
 while($true){
- Write-Host 'SonarFix  |  赛睿 GG 播放修复  1.0' -ForegroundColor Cyan
- Write-Host '[1] 查看状态   [2] 安装登录修复   [3] 撤销本包安装   [0] 退出'
+ Write-Host 'SonarFix  |  赛睿 GG 播放修复  1.1' -ForegroundColor Cyan
+ Write-Host '[1] 查看状态   [2] 安装登录修复   [3] 撤销播放修复'
+ Write-Host '[4] 精简后台（关闭 Engine 自启）   [5] 恢复 Engine 自启   [0] 退出'
  $op=Read-Host '请选择'
  if($op -eq '0'){break}
- try{switch($op){1{ShowStatus} 2{InstallFix} 3{UndoFix}}}catch{Write-Host $_.Exception.Message -ForegroundColor Yellow}
+ try{switch($op){1{ShowStatus} 2{InstallFix} 3{UndoFix} 4{EngineOption 0} 5{EngineOption 1}}}catch{Write-Host $_.Exception.Message -ForegroundColor Yellow}
 }
 
