@@ -1,6 +1,8 @@
 # SonarFix · 赛睿 GG 播放修复助手
 
-想用 Sonar 麦克风，但不希望 Gaming 和 Chat 接管 Windows 默认播放设备？SonarFix 在登录后的约两分钟内定时检查这两个播放设备，然后自动退出。它不会修改录音设备。
+**适合只用赛睿 GG 的 Sonar 麦克风功能、不需要 Gaming 和 Chat 虚拟播放设备的用户。**
+
+如果每次开机后，Windows 都把默认输出切换到 Gaming 或 Chat，SonarFix 会在你登录后将播放切回你选定的耳机或扬声器，并禁用这两个虚拟播放设备。Sonar 麦克风的降噪、均衡器等设置保持不变。
 
 **[下载离线包 SonarFix.zip](https://github.com/mengmiantang/SonarFix/releases/latest/download/SonarFix.zip)**　·　[使用说明](使用说明.txt)
 
